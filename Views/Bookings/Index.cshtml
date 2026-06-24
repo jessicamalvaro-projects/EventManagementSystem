@@ -1,0 +1,79 @@
+﻿@model BookingFilterViewModel
+@{
+    ViewData["Title"] = "Bookings";
+}
+
+<h1>Bookings</h1>
+
+<form asp-action="Index" method="get" class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label asp-for="EventTypeId" class="form-label">Event Type</label>
+            <select asp-for="EventTypeId" class="form-select" asp-items="ViewBag.EventTypeId">
+                <option value="">All</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label asp-for="StartDate" class="form-label">Start Date</label>
+            <input asp-for="StartDate" class="form-control" type="date" />
+        </div>
+
+        <div class="col-md-3">
+            <label asp-for="EndDate" class="form-label">End Date</label>
+            <input asp-for="EndDate" class="form-control" type="date" />
+        </div>
+
+        <div class="col-md-3 d-flex align-items-end">
+            <div class="form-check">
+                <input asp-for="OnlyAvailableVenues" class="form-check-input" />
+                <label asp-for="OnlyAvailableVenues" class="form-check-label">Only Available Venues</label>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3">Filter</button>
+    <a asp-action="Index" class="btn btn-secondary mt-3">Reset</a>
+</form>
+
+<a asp-action="Create" class="btn btn-success mb-3">Create New Booking</a>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Booking ID</th>
+            <th>User</th>
+            <th>Event</th>
+            <th>Type</th>
+            <th>Date</th>
+            <th>Venue</th>
+            <th>Available?</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var booking in Model.Results)
+        {
+            <tr>
+                <td>@booking.BookingId</td>
+                <td>@booking.UserName</td>
+                <td>@booking.Event?.EventName</td>
+                <td>@booking.Event?.EventType?.TypeName ?? "No Type"</td>
+                <td>@booking.BookingDate.ToString("yyyy-MM-dd")</td>
+                <td>@booking.Venue?.VenueName</td>
+
+                <td>
+                    @(Model.StartDate.HasValue && booking.BookingDate.Date == Model.StartDate.Value.Date
+                        ? "Booked"
+                        : "Available")
+                </td>
+
+                <td>
+                    <a asp-action="Edit" asp-route-id="@booking.BookingId" class="btn btn-warning btn-sm">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@booking.BookingId" class="btn btn-danger btn-sm">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
